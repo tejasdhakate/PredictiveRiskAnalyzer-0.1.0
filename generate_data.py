@@ -1,31 +1,36 @@
 import pandas as pd
 import random
 
-# Configuration
-num_rows = 100000
-domains = ['Finance', 'Healthcare', 'E-commerce', 'Education', 'Retail', 'Logistics', 'Government']
+# Tech project titles ki list
+titles = [
+    "AI Voice Assistant", "Cloud Migration", "Blockchain Wallet", 
+    "Cyber Security Audit", "Neural Network Trainer", "E-commerce Platform",
+    "IoT Smart Hub", "SaaS Dashboard", "Big Data Pipeline"
+]
 
 data = []
-
-for i in range(num_rows):
-    project_id = f"P{i+1:06d}"
-    budget = random.randint(10000, 10000000)
-    duration = random.randint(1, 60)
-    experience = random.randint(1, 25)
-    team_size = random.randint(2, 50)
-    rework = random.randint(1, 10)
-    domain = random.choice(domains)
+# 50,000 rows generate karne ke liye loop
+for i in range(1, 50001):
+    proj_title = random.choice(titles)
+    # Heatmap ke hisaab se 1 se 5 ki scale
+    prob = random.randint(1, 5)
+    impact = random.randint(1, 5)
+    score = prob * impact
     
-    # Simple logic for synthetic risk score calculation
-    # High rework + low experience + low duration/high budget = High Risk
-    base_risk = (rework * 0.4) + (20 / experience) + (budget / 2000000)
-    risk_score = round(min(max(base_risk, 0.5), 10.0), 1)
-    
-    data.append([project_id, budget, duration, experience, team_size, rework, domain, risk_score])
+    # Heatmap logic ke mutabiq risk levels
+    if score >= 15:
+        level, label = "Extreme", 4
+    elif score >= 10:
+        level, label = "High", 2
+    elif score >= 5:
+        level, label = "Medium", 1
+    else:
+        level, label = "Low", 0
+        
+    data.append([f"ID-{i:05d}", f"{proj_title} v{random.randint(1,5)}", prob, impact, score, level, label])
 
-# Create DataFrame and Save
-columns = ['Project_ID', 'Budget_INR', 'Duration_Months', 'Team_Experience_Yrs', 'Team_Size', 'Rework_Level', 'Client_Domain', 'Risk_Score']
-df = pd.DataFrame(data, columns=columns)
-df.to_csv('project_data_100k.csv', index=False)
+# DataFrame create karke CSV mein save karna
+df = pd.DataFrame(data, columns=["Project_ID", "Title", "Probability", "Impact", "Risk_Score", "Category", "Label"])
+df.to_csv("master_risk_data.csv", index=False)
 
-print(f"✅ Success! Created project_data_100k.csv with {num_rows} rows.")
+print("Done! 'master_risk_data.csv' file aapke folder mein save ho gayi hai.")
